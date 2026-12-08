@@ -1,0 +1,21 @@
+package com.ekko.anime_tracker.catalog.adapter.out.persistence.mapper;
+
+import com.ekko.anime_tracker.catalog.adapter.out.persistence.entity.SeasonEntity;
+import com.ekko.anime_tracker.catalog.domain.Season;
+import org.mapstruct.AfterMapping;
+import org.mapstruct.Mapper;
+import org.mapstruct.MappingTarget;
+
+@Mapper(componentModel = "spring", uses = EpisodeEntityAppMapper.class)
+public interface SeasonEntityAppMapper extends AppMapper<Season, SeasonEntity> {
+
+  @AfterMapping
+  default void linkEpisodes(@MappingTarget SeasonEntity season) {
+
+    if (season.getEpisodes() == null) {
+      return;
+    }
+
+    season.getEpisodes().forEach(ep -> ep.setSeason(season));
+  }
+}
