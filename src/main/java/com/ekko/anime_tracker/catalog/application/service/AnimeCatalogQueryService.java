@@ -9,51 +9,53 @@ import java.util.List;
 import java.util.Optional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionOperations;
 
-@Service
-@Transactional(readOnly = true)
-class AnimeCatalogQueryService implements AnimeCatalogQueryUseCase {
+public class AnimeCatalogQueryService implements AnimeCatalogQueryUseCase {
   private final AnimeRepository animeRepository;
+  private final TransactionOperations readOnlyTransaction;
 
-  public AnimeCatalogQueryService(AnimeRepository animeRepository) {
+  public AnimeCatalogQueryService(
+      AnimeRepository animeRepository, TransactionOperations readOnlyTransaction) {
     this.animeRepository = animeRepository;
+    this.readOnlyTransaction = readOnlyTransaction;
   }
 
   @Override
   public Page<Anime> search(String title, String genre, String studio, Pageable pageable) {
-    return animeRepository.findAll(AnimeSpecification.filter(title, genre, studio), pageable);
+    return readOnlyTransaction.execute(
+        status ->
+            animeRepository.findAll(AnimeSpecification.filter(title, genre, studio), pageable));
   }
 
   @Override
   public Optional<Anime> getAnimeDetails(Long animeId) {
-    return animeRepository.findById(animeId);
+    return readOnlyTransaction.execute(status -> animeRepository.findById(animeId));
   }
 
   @Override
   public List<Anime> searchByGenreName(String genre) {
-    return animeRepository.findByGenreName(genre);
+    return readOnlyTransaction.execute(status -> animeRepository.findByGenreName(genre));
   }
 
   @Override
   public List<Anime> searchByStudioName(String studio) {
-    return animeRepository.findByStudioName(studio);
+    return readOnlyTransaction.execute(status -> animeRepository.findByStudioName(studio));
   }
 
   @Override
   public List<AnimeSummaryResponse> browseSeasonalAnime(Integer year, String season) {
-    return List.of();
+    return readOnlyTransaction.execute(status -> List.of());
   }
 
   @Override
   public List<Anime> getAllAnimes() {
-    return animeRepository.findAll();
+    return readOnlyTransaction.execute(status -> animeRepository.findAll());
   }
 
   @Override
   public Page<Anime> getAllAnimes(Pageable pageable) {
-    return animeRepository.findAll(pageable);
+    return readOnlyTransaction.execute(status -> animeRepository.findAll(pageable));
   }
 
   //  public List<Anime> browseSeasonal(...) {}
