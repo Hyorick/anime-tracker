@@ -34,19 +34,4 @@ public class SeasonEntity {
   private List<EpisodeEntity> episodes = new ArrayList<>();
 
   public SeasonEntity() {}
-
-  // Getters & Setters
-  public void addEpisode(EpisodeEntity episode) {
-
-    episodes.add(episode);
-
-    episode.setSeason(this);
-  }
-
-  public void removeEpisode(EpisodeEntity episode) {
-
-    episodes.remove(episode);
-
-    episode.setSeason(null);
-  }
 }

@@ -42,19 +42,4 @@ public class AnimeEntity {
   private List<SeasonEntity> seasons = new ArrayList<>();
 
   public AnimeEntity() {}
-
-  // Getters & Setters
-  public void addSeason(SeasonEntity season) {
-
-    seasons.add(season);
-
-    season.setAnime(this);
-  }
-
-  public void removeSeason(SeasonEntity season) {
-
-    seasons.remove(season);
-
-    season.setAnime(null);
-  }
 }
