@@ -1,0 +1,24 @@
+spring:
+  application:
+    name: anime-tracker
+
+  threads:
+    virtual:
+      # Enabling virtual thread for endpoints requests
+      enabled: true
+
+  jpa:
+    properties:
+      hibernate:
+        # Makes it easier for human to read SQL logs
+        format_sql: true
+
+    # Disabled in general to not mixing Persistence layer into Controller layer
+    open-in-view: true
+
+logging:
+  level:
+    root: INFO
+
+server:
+  port: 8080

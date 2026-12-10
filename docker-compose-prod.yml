@@ -1,0 +1,46 @@
+services:
+  postgres:
+    container_name: anime-tracker-postgres-prod
+    image: postgres:16
+    environment:
+      POSTGRES_DB: anime_tracker
+      POSTGRES_USER: ${POSTGRES_USERNAME}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - postgres_prod_data:/var/lib/postgresql/data
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U ${POSTGRES_USERNAME} -d anime_tracker" ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  app:
+    container_name: anime-tracker-app-prod
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "${APP_PORT:-8081}:8080"
+    mem_limit: 512m
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      POSTGRES_URL: jdbc:postgresql://postgres:5432/anime_tracker
+      POSTGRES_USERNAME: ${POSTGRES_USERNAME}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      JAVA_TOOL_OPTIONS: ${JAVA_TOOL_OPTIONS:--XX:MaxRAMPercentage=75.0}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: [ "CMD-SHELL", "curl -fsS http://localhost:8080/actuator/health || exit 1" ]
+      interval: ${APP_HEALTH_INTERVAL:-30s}
+      timeout: ${APP_HEALTH_TIMEOUT:-5s}
+      retries: ${APP_HEALTH_RETRIES:-3}
+      start_period: ${APP_HEALTH_START_PERIOD:-40s}
+    restart: unless-stopped
+
+volumes:
+  postgres_prod_data:

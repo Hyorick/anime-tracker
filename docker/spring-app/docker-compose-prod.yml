@@ -1,7 +1,0 @@
-services:
-  postgres:
-    container_name: anime-tracker-postgres-prod
-    environment:
-      POSTGRES_DB: anime_tracker
-    ports:
-      - "5433:5432"
